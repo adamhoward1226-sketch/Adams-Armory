@@ -7,18 +7,18 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <style>:root{
-  --bg:#0f1113;--surface:#171a1d;--surface-2:#1f2327;--surface-3:#2a2f34;--line:#30363c;
+  --bg:#0b0d0f;--surface:#14171a;--surface-2:#1b1f23;--surface-3:#252a2f;--line:#2a3036;--line-2:#363d44;
   --text:#f0efec;--text-2:#c3c2b7;--muted:#8d8c84;
-  --accent:#d4a24c;--accent-ink:#1a1408;--accent-soft:rgba(212,162,76,.14);
+  --accent:#d9a84e;--accent-2:#f0c878;--accent-ink:#1a1408;--accent-soft:rgba(217,168,78,.13);--accent-line:rgba(217,168,78,.55);
   --good:#4caf6a;--warn:#e0a526;--bad:#e66767;
   --c1:#3987e5;--c2:#d95926;--c3:#199e70;--c4:#c98500;
-  --radius:14px;--shadow:0 6px 24px rgba(0,0,0,.35);
+  --radius:16px;--shadow:0 10px 30px rgba(0,0,0,.4);
   --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   --mono:ui-monospace,"SF Mono","Roboto Mono",Menlo,Consolas,monospace;
   color-scheme:dark;
 }
 [data-theme="light"]{
-  --bg:#f3f2ee;--surface:#fcfcfb;--surface-2:#f0efea;--surface-3:#e4e2db;--line:#d9d7cf;
+  --bg:#f1f0ec;--surface:#fdfdfb;--surface-2:#f1f0eb;--surface-3:#e5e3dc;--line:#dcdad2;--line-2:#cbc8be;--accent-2:#b3801f;--accent-line:rgba(154,107,18,.5);
   --text:#0b0b0b;--text-2:#52514e;--muted:#7b7a74;
   --accent:#9a6b12;--accent-ink:#fff;--accent-soft:rgba(154,107,18,.12);
   --c1:#2a78d6;--c2:#eb6834;--c3:#1baf7a;--c4:#eda100;
@@ -197,6 +197,69 @@ table.tbl tr.click:hover td{background:var(--surface-2)}
   #print-area th,#print-area td{border:1px solid #000;padding:4px 6px;text-align:center}
   #print-area h2{font-size:14pt;margin:0 0 4px}
 }
+
+/* ================= redesign ================= */
+body{background:radial-gradient(1200px 500px at 70% -10%,rgba(217,168,78,.06),transparent 60%),var(--bg)}
+h1{letter-spacing:-.025em}
+.page-head h1{font-size:1.75rem;font-weight:720}
+.eyebrow{font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+.card{box-shadow:0 1px 0 rgba(255,255,255,.02) inset}
+nav#side{background:linear-gradient(180deg,var(--surface),var(--bg))}
+.navbtn.active{position:relative}
+nav#side .navbtn.active::before{content:"";position:absolute;left:-12px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--accent)}
+@media (max-width:820px){
+  nav#bottom{backdrop-filter:blur(14px);background:color-mix(in srgb,var(--surface) 90%,transparent)}
+  nav#bottom .navbtn.active{background:none}
+  nav#bottom .navbtn.active svg{background:var(--accent-soft);border-radius:10px;padding:3px 12px;width:46px;height:28px;box-sizing:border-box}
+  nav#bottom .navbtn svg{width:46px;height:28px;padding:3px 12px;box-sizing:border-box}
+  .page-head h1{font-size:1.45rem}
+}
+
+/* armory picker */
+.armory{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:10px 10px 14px;margin-bottom:14px}
+.cat-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:4px}
+.cat-tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;border-radius:9px;padding:8px 4px 7px;cursor:pointer;color:var(--muted);position:relative;min-width:0}
+.cat-tabs button .gi svg{width:34px;height:17px;display:block}
+.cat-tabs button .gt{font-size:.74rem;font-weight:700;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.cat-tabs button .gc{position:absolute;top:5px;right:7px;font-size:.62rem;font-weight:800;color:var(--muted);font-family:var(--mono)}
+.cat-tabs button:hover:not(:disabled){color:var(--text-2);background:var(--surface-3)}
+.cat-tabs button.active{background:var(--surface);color:var(--accent);box-shadow:0 0 0 1px var(--accent-line),0 4px 14px rgba(0,0,0,.25)}
+.cat-tabs button.active .gc{color:var(--accent)}
+.cat-tabs button:disabled{opacity:.35;cursor:default}
+.gun-rail{display:flex;gap:10px;overflow-x:auto;padding:12px 2px 4px;scroll-snap-type:x proximity;scrollbar-width:thin}
+.gun{flex:0 0 auto;min-width:180px;max-width:240px;text-align:left;display:flex;flex-direction:column;gap:3px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:linear-gradient(160deg,var(--surface-2),var(--surface));cursor:pointer;scroll-snap-align:start;position:relative}
+.gun:hover{border-color:var(--line-2)}
+.gun .gun-name{font-weight:700;font-size:.98rem;color:var(--text)}
+.gun .gun-cal{font-size:.82rem;color:var(--accent);font-weight:600}
+.gun .gun-meta{font-size:.72rem;color:var(--muted);font-family:var(--mono)}
+.gun.active{border-color:var(--accent);background:linear-gradient(160deg,rgba(217,168,78,.16),var(--surface) 70%)}
+.gun.active::after{content:"";position:absolute;top:10px;right:10px;width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.setup{padding:12px 4px 0;border-top:1px dashed var(--line);margin-top:10px}
+.ammo-rail{display:flex;gap:8px;overflow-x:auto;padding:8px 0 4px;scrollbar-width:thin}
+.ammo{flex:0 0 auto;text-align:left;border:1px solid var(--line);background:var(--surface-2);border-radius:10px;padding:8px 12px;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.ammo b{font-size:.88rem;font-weight:650;color:var(--text-2);white-space:nowrap}
+.ammo small{font-size:.7rem;color:var(--muted);font-family:var(--mono);white-space:nowrap}
+.ammo.active{border-color:var(--accent);background:var(--accent-soft)}
+.ammo.active b{color:var(--text)}
+.setup-row{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+.setup-row .lbl{margin:0}
+
+/* firing solution */
+.dial{background:radial-gradient(420px 220px at 0% 0%,rgba(217,168,78,.12),transparent 70%),linear-gradient(160deg,var(--surface-2),var(--surface));border-color:var(--line)}
+.dial .big{font-size:4rem}
+.quickd{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
+.quickd button{border:1px solid var(--line);background:var(--surface-2);color:var(--text-2);border-radius:8px;padding:5px 10px;font-family:var(--mono);font-size:.8rem;font-weight:600;cursor:pointer}
+.quickd button:hover{border-color:var(--line-2)}
+.quickd button.active{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.stats-mini div{border:1px solid var(--line)}
+@media (max-width:520px){
+  .cat-tabs button .gt{font-size:.66rem}
+  .gun{min-width:160px}
+  .dial .big{font-size:3.3rem}
+}
+
+.hero{margin-bottom:14px}
+.gun{max-width:220px}.gun .gun-name{line-height:1.2}
 </style></head>
 <body><div id="lock"></div><div id="app" class="hidden"></div><div id="print-area"></div>
 <script>const DRAG_G1= [[0.0,0.2629],[0.05,0.2558],[0.1,0.2487],[0.15,0.2413],[0.2,0.2344],[0.25,0.2278],[0.3,0.2214],[0.35,0.2155],[0.4,0.2104],[0.45,0.2061],[0.5,0.2032],[0.55,0.202],[0.6,0.2034],[0.7,0.2165],[0.725,0.223],[0.75,0.2313],[0.775,0.2417],[0.8,0.2546],[0.825,0.2706],[0.85,0.2901],[0.875,0.3136],[0.9,0.3415],[0.925,0.3734],[0.95,0.4084],[0.975,0.4448],[1.0,0.4805],[1.025,0.5136],[1.05,0.5427],[1.075,0.5677],[1.1,0.5883],[1.125,0.6053],[1.15,0.6191],[1.2,0.6393],[1.25,0.6518],[1.3,0.6589],[1.35,0.6621],[1.4,0.6625],[1.45,0.6607],[1.5,0.6573],[1.55,0.6528],[1.6,0.6474],[1.65,0.6413],[1.7,0.6347],[1.75,0.628],[1.8,0.621],[1.85,0.6141],[1.9,0.6072],[1.95,0.6003],[2.0,0.5934],[2.05,0.5867],[2.1,0.5804],[2.15,0.5743],[2.2,0.5685],[2.25,0.563],[2.3,0.5577],[2.35,0.5527],[2.4,0.5481],[2.45,0.5438],[2.5,0.5397],[2.6,0.5325],[2.7,0.5264],[2.8,0.5211],[2.9,0.5168],[3.0,0.5133],[3.1,0.5105],[3.2,0.5084],[3.3,0.5067],[3.4,0.5054],[3.5,0.504],[3.6,0.503],[3.7,0.5022],[3.8,0.5016],[3.9,0.501],[4.0,0.5006],[4.2,0.4998],[4.4,0.4995],[4.6,0.4992],[4.8,0.499],[5.0,0.4988]] ;
@@ -419,7 +482,7 @@ function rimfireLoads(prefix, barrelIn, notes = {}) {
     source: l.source + (notes[l.id] ? ' ' + notes[l.id] : '') }));
 }
 const PRESET_RIFLES = [
-  { id: 'cz557', name: 'CZ 557', caliber: '.308 Winchester', barrelIn: 20, sightHeightIn: 1.75, twist: '1:11', fpsPerInch: 22,
+  { id: 'cz557', group: 'full', name: 'CZ 557', caliber: '.308 Winchester', barrelIn: 20, sightHeightIn: 1.75, twist: '1:11', fpsPerInch: 22,
     loads: [
       { id: '308-147', name: '147gr FMJBT', weightGr: 147, model: 'G7', bc: 0.204, bcG1: 0.398, factoryMv: 2780, testBarrelIn: 24,
         source: 'PMC Bronze 308B: 2780 fps @24", G1 .398; S&B 147 FMJ G7 .204' },
@@ -428,12 +491,12 @@ const PRESET_RIFLES = [
       { id: '308-168', name: '168gr Match (SMK)', weightGr: 168, model: 'G7', bc: 0.218, bcG1: 0.462, factoryMv: 2650, testBarrelIn: 24,
         source: 'Federal Gold Medal Match GM308M: 2650 fps @24", G1 .462; Sierra 168 SMK G7 .218' },
     ] },
-  { id: 'howa1500', name: 'Howa 1500', caliber: '.223 Remington', barrelIn: 20, sightHeightIn: 1.6, twist: '1:9', fpsPerInch: 25,
+  { id: 'howa1500', group: 'inter', name: 'Howa 1500', caliber: '.223 Remington', barrelIn: 20, sightHeightIn: 1.6, twist: '1:9', fpsPerInch: 25,
     loads: [
       { id: '223-55', name: '55gr FMJ', weightGr: 55, model: 'G1', bc: 0.269, factoryMv: 3240, testBarrelIn: 24,
         source: 'Federal American Eagle AE223: 3240 fps @24", G1 .269' },
     ] },
-  { id: 'cz527', name: 'CZ 527', caliber: '7.62x39', barrelIn: 18.5, sightHeightIn: 1.6, twist: '1:9.45', fpsPerInch: 12,
+  { id: 'cz527', group: 'inter', name: 'CZ 527', caliber: '7.62x39', barrelIn: 18.5, sightHeightIn: 1.6, twist: '1:9.45', fpsPerInch: 12,
     loads: [
       { id: '762-hp', name: 'Steel case 123gr HP', weightGr: 123, model: 'G1', bc: 0.275, factoryMv: 2396, testBarrelIn: 20,
         source: 'Tula/Wolf 122-123 HP: 2330-2396 fps @20"; BC est. .275 (no factory BC published)' },
@@ -442,11 +505,11 @@ const PRESET_RIFLES = [
       { id: '762-sp', name: 'Hunting 123gr SP', weightGr: 123, model: 'G1', bc: 0.274, factoryMv: 2350, testBarrelIn: 20,
         source: 'Federal Power-Shok 76239B: 2350 fps @20", G1 .274' },
     ] },
-  { id: 'cz457', name: 'CZ 457', caliber: '.22 LR', barrelIn: 20.5, sightHeightIn: 1.5, twist: '1:16', fpsPerInch: 0, zeroOptions: [25, 50, 100],
+  { id: 'cz457', group: 'rim', name: 'CZ 457', caliber: '.22 LR', barrelIn: 20.5, sightHeightIn: 1.5, twist: '1:16', fpsPerInch: 0, zeroOptions: [25, 50, 100],
     loads: rimfireLoads('', 20.5) },
-  { id: 'ruger1022', name: 'Ruger 10/22 Carbine', caliber: '.22 LR', barrelIn: 18.5, sightHeightIn: 1.5, twist: '1:16', fpsPerInch: 0, zeroOptions: [25, 50, 100],
+  { id: 'ruger1022', group: 'rim', name: 'Ruger 10/22 Carbine', caliber: '.22 LR', barrelIn: 18.5, sightHeightIn: 1.5, twist: '1:16', fpsPerInch: 0, zeroOptions: [25, 50, 100],
     loads: rimfireLoads('1022-', 18.5, { '22-quiet': 'Note: subsonic/low-power loads like Quiet-22 usually will not cycle a 10/22 action – expect to cycle the bolt by hand.' }) },
-  { id: 'glock19', name: 'Glock 19', caliber: '9mm Luger', barrelIn: 4.02, sightHeightIn: 1.2, twist: '1:9.84', fpsPerInch: 35,
+  { id: 'glock19', group: 'pistol', name: 'Glock 19', caliber: '9mm Luger', barrelIn: 4.02, sightHeightIn: 1.2, twist: '1:9.84', fpsPerInch: 35,
     zeroDist: 25, zeroUnit: 'yd', zeroOptions: [10, 15, 25], clickMoa: 1, optic: 'Holosun 507C', handgun: true,
     reticle: { dotMoa: 2, circleMoa: 32, travelMoa: 50 }, // HS507C: 2 MOA dot, 32 MOA circle, 1 MOA/click, 50 MOA travel
     range: { min: 10, max: 100, step: 5, def: 25, steps: [5, 10, 25], tdef: 10, cardStep: 5 },
@@ -455,6 +518,71 @@ const PRESET_RIFLES = [
         source: 'Federal American Eagle AE9DP: 1180 fps @4", G1 .12 (Federal: 1106 fps @25yd, 961 @100yd)' },
       { id: '9mm-124', name: '124gr FMJ', weightGr: 124, model: 'G1', bc: 0.15, factoryMv: 1150, testBarrelIn: 4,
         source: 'Federal American Eagle AE9AP: 1150 fps @4", G1 .15 (Federal: 1095 fps @25yd, 977 @100yd)' },
+    ] },
+  { id: 'm1903', group: 'full', name: 'Springfield 1903', caliber: '.30-06 Springfield', barrelIn: 24, sightHeightIn: 1.75, twist: '1:10', fpsPerInch: 25,
+    loads: [
+      { id: '3006-147fmj', name: '147gr FMJ', weightGr: 147, model: 'G1', bc: 0.409, factoryMv: 2920, testBarrelIn: 24,
+        source: 'Sellier & Bellot V331652 147gr FMJ: 2920 fps, 2689 fps @100yd (G1 .409 fitted from S&B velocities)' },
+      { id: '3006-150sp', name: '150gr SP', weightGr: 150, model: 'G1', bc: 0.314, factoryMv: 2910, testBarrelIn: 24,
+        source: 'Remington Core-Lokt 150 PSP: 2910 fps @24", G1 .314' },
+      { id: '3006-165sp', name: '165gr SP', weightGr: 165, model: 'G1', bc: 0.339, factoryMv: 2800, testBarrelIn: 24,
+        source: 'Remington Core-Lokt 165 PSP: 2800 fps @24", G1 .339' },
+      { id: '3006-168m', name: '168gr Match', weightGr: 168, model: 'G1', bc: 0.463, factoryMv: 2700, testBarrelIn: 24,
+        source: 'Federal Gold Medal Match 30-06 168 SMK: 2700 fps @24", G1 .463 (2508 fps @100yd)' },
+      { id: '3006-180sp', name: '180gr SP', weightGr: 180, model: 'G1', bc: 0.383, factoryMv: 2700, testBarrelIn: 24,
+        source: 'Remington Core-Lokt 180 PSP: 2700 fps @24", G1 .383' },
+    ] },
+  { id: 'kar98k', group: 'full', name: 'Mauser Kar98k', caliber: '8mm Mauser', barrelIn: 23.62, sightHeightIn: 1.75, twist: '1:9.45', fpsPerInch: 25,
+    loads: [
+      { id: '8mm-196fmj', name: '196gr FMJBT (S&B)', weightGr: 196, model: 'G1', bc: 0.509, factoryMv: 2559, testBarrelIn: 23.5,
+        source: 'Sellier & Bellot SB857JSA 196 FMJ: 2559 fps @23.5", G1 .509 / G7 .256' },
+      { id: '8mm-198fmj', name: '198gr FMJBT (PPU)', weightGr: 198, model: 'G1', bc: 0.508, factoryMv: 2181, testBarrelIn: 24,
+        source: 'Prvi Partizan PP8F 198 FMJBT: 2181 fps (published), G1 .508' },
+      { id: '8mm-196sp', name: '196gr SPCE', weightGr: 196, model: 'G1', bc: 0.328, factoryMv: 2592, testBarrelIn: 23.5,
+        source: 'Sellier & Bellot SB857JSB 196 SPCE: 2592 fps @23.5", G1 .328' },
+      { id: '8mm-170sp', name: '170gr SP (US load)', weightGr: 170, model: 'G1', bc: 0.205, factoryMv: 2360, testBarrelIn: 24,
+        source: 'Winchester Power-Point / Remington Core-Lokt 170 SP: 2360 fps, G1 .205 (reduced-pressure US loading)' },
+    ] },
+  { id: 'enfield', group: 'full', name: 'Lee-Enfield No. 4', caliber: '.303 British', barrelIn: 25.2, sightHeightIn: 1.9, twist: '1:10', fpsPerInch: 25,
+    loads: [
+      { id: '303-174fmj', name: '174gr FMJBT', weightGr: 174, model: 'G1', bc: 0.478, factoryMv: 2460, testBarrelIn: 24,
+        source: 'Prvi Partizan PP303F 174 FMJBT: 2460 fps (750 m/s), G1 .478 – the Mk VII weight' },
+      { id: '303-150sp', name: '150gr SP', weightGr: 150, model: 'G1', bc: 0.385, factoryMv: 2690, testBarrelIn: 24,
+        source: 'Prvi Partizan PP303S1 150 SP: 2690 fps, G1 .385' },
+      { id: '303-180sp', name: '180gr SP', weightGr: 180, model: 'G1', bc: 0.247, factoryMv: 2460, testBarrelIn: 24,
+        source: 'Remington Core-Lokt 180 SP (21471): 2460 fps, G1 .247' },
+    ] },
+  { id: 'win94', group: 'full', name: 'Winchester 94', caliber: '.30-30 Winchester', barrelIn: 20, sightHeightIn: 1.6, twist: '1:12', fpsPerInch: 20,
+    range: { min: 25, max: 300, step: 25, def: 100, steps: [25, 50], tdef: 25, cardStep: 25 },
+    loads: [
+      { id: '3030-150', name: '150gr SP', weightGr: 150, model: 'G1', bc: 0.193, factoryMv: 2390, testBarrelIn: 24,
+        source: 'Remington Core-Lokt 150 SP: 2390 fps @24", G1 .193' },
+      { id: '3030-170', name: '170gr SP', weightGr: 170, model: 'G1', bc: 0.254, factoryMv: 2200, testBarrelIn: 24,
+        source: 'Remington Core-Lokt 170 SP: 2200 fps @24", G1 .254' },
+      { id: '3030-160ftx', name: '160gr FTX LEVERevolution', weightGr: 160, model: 'G1', bc: 0.330, factoryMv: 2400, testBarrelIn: 24,
+        source: 'Hornady LEVERevolution 160 FTX: 2400 fps @24", G1 .330' },
+    ] },
+  { id: 'henry357', group: 'pistol', name: 'Henry Big Boy Carbine .357', caliber: '.357 Mag / .38 Spl', barrelIn: 16.5, sightHeightIn: 1.5, twist: '1:16', fpsPerInch: 15,
+    range: { min: 25, max: 250, step: 25, def: 100, steps: [25, 50], tdef: 25, cardStep: 25 },
+    loads: [
+      { id: '357-158jsp', name: '.357 158gr JSP', weightGr: 158, model: 'G1', bc: 0.164, factoryMv: 1778, testBarrelIn: 16,
+        source: 'Federal American Eagle .357 158 JSP chronographed at 1778 fps from a 16" Henry carbine (vs ~1267 fps from a 4" revolver); Speer 158 JSP G1 .164' },
+      { id: '357-140ftx', name: '.357 140gr FTX', weightGr: 140, model: 'G1', bc: 0.169, factoryMv: 1850, testBarrelIn: 18,
+        source: 'Hornady LEVERevolution 92755: 1850 fps from an 18" barrel (1440 from 8" pistol), G1 .169' },
+      { id: '38-158lrn', name: '.38 Spl 158gr LRN', weightGr: 158, model: 'G1', bc: 0.15, factoryMv: 950, testBarrelIn: 16.5, estimated: true,
+        source: '.38 Special 158 LRN is rated ~755 fps from a 4" vented revolver barrel; ~950 fps from a 16.5" carbine is an estimate (BC ~.15)' },
+      { id: '38-130fmj', name: '.38 Spl 130gr FMJ', weightGr: 130, model: 'G1', bc: 0.13, factoryMv: 1100, testBarrelIn: 16.5, estimated: true,
+        source: '.38 Special 130 FMJ is rated ~890 fps from a 4" revolver; ~1100 fps from a 16.5" carbine is an estimate (BC ~.13)' },
+    ] },
+  { id: 'henry44', group: 'pistol', name: 'Henry Big Boy Carbine .44', caliber: '.44 Mag / .44 Spl', barrelIn: 16.5, sightHeightIn: 1.5, twist: '1:20', fpsPerInch: 15,
+    range: { min: 25, max: 250, step: 25, def: 100, steps: [25, 50], tdef: 25, cardStep: 25 },
+    loads: [
+      { id: '44-240', name: '.44 Mag 240gr JSP/JHP', weightGr: 240, model: 'G1', bc: 0.175, factoryMv: 1650, testBarrelIn: 16.5,
+        source: '240gr .44 Magnum measured at ~1650 fps from a 16.5" Henry Big Boy Carbine (GunsAmerica review); BC ~.175' },
+      { id: '44-225ftx', name: '.44 Mag 225gr FTX', weightGr: 225, model: 'G1', bc: 0.145, factoryMv: 1800, testBarrelIn: 20,
+        source: 'Hornady LEVERevolution 92782: ~1800 fps from a 20" rifle barrel (1410 from a pistol), G1 .145' },
+      { id: '44spl-240', name: '.44 Spl 240gr LFN', weightGr: 240, model: 'G1', bc: 0.15, factoryMv: 900, testBarrelIn: 16.5, estimated: true,
+        source: '.44 Special 240 LFN cowboy load is rated ~750 fps from a revolver; ~900 fps from a 16.5" carbine is an estimate (BC ~.15)' },
     ] },
 ];
 
@@ -467,13 +595,13 @@ const VAULT_KEY = 'adamsArmory.vault.v1';
 const PBKDF2_ITER = 310000;
 const CATEGORIES = [
   { id: 'rim', name: 'Rimfire', color: 'var(--c1)', cals: ['.22 LR'] },
-  { id: 'cfr', name: 'Centerfire Rifle', color: 'var(--c2)', cals: ['.223', '.308', '7.62x39', '.30-30', '.30-06', '.303 British'] },
-  { id: 'cfp', name: 'Centerfire Pistol', color: 'var(--c3)', cals: ['9mm', '.45 ACP', '.44 Russian'] },
+  { id: 'cfr', name: 'Centerfire Rifle', color: 'var(--c2)', cals: ['.223', '.308', '7.62x39', '.30-30', '.30-06', '.303 British', '8mm Mauser'] },
+  { id: 'cfp', name: 'Centerfire Pistol', color: 'var(--c3)', cals: ['9mm', '.45 ACP', '.44 Russian', '.357 Magnum', '.38 Special', '.44 Magnum', '.44 Special'] },
   { id: 'sg', name: 'Shotgun', color: 'var(--c4)', cals: ['12 ga Bird', '12 ga Buck', '12 ga Slug', '12 ga Custom', '16 ga Bird', '20 ga Bird', '20 ga Buck'] },
 ];
 // Rough Canadian retail $/round – user editable
 const DEFAULT_PRICES = { '.22 LR': 0.12, '.223': 0.85, '.308': 1.60, '7.62x39': 0.70, '.30-30': 2.00, '.30-06': 2.00, '.303 British': 2.50,
-  '9mm': 0.40, '.45 ACP': 0.80, '.44 Russian': 1.50, '12 ga Bird': 0.55, '12 ga Buck': 1.50, '12 ga Slug': 1.60, '12 ga Custom': 1.00,
+  '9mm': 0.40, '.45 ACP': 0.80, '.44 Russian': 1.50, '8mm Mauser': 2.00, '.357 Magnum': 1.00, '.38 Special': 0.80, '.44 Magnum': 1.50, '.44 Special': 1.40, '12 ga Bird': 0.55, '12 ga Buck': 1.50, '12 ga Slug': 1.60, '12 ga Custom': 1.00,
   '16 ga Bird': 0.80, '20 ga Bird': 0.60, '20 ga Buck': 1.40 };
 const SESSION_TYPES = ['Range trip', 'Competition', 'Hunting', 'Training', 'Other'];
 
@@ -743,6 +871,24 @@ function solveFor(rifle, load, distances, unit, overrides = {}) {
     rifle: { sightHeightIn: rifle.sightHeightIn }, env: envForSolver(), zeroYd, distances, unit });
 }
 const dopeKey = (r, l) => r.id + '|' + l.id;
+const GROUP_ICONS = {
+  full: '<svg viewBox="0 0 32 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1 7h20l3-1.5h7v3H22l-2 1h-6l-2 4H9l1.5-4H5l-4 2z"/><path d="M14 4.5h5"/></svg>',
+  inter: '<svg viewBox="0 0 32 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h17l2-1h8v3h-8l-1 1h-5l-1.5 5H11l1-5H8l-5 2z"/><path d="M16 9l1 4h2.5l-1-4"/></svg>',
+  pistol: '<svg viewBox="0 0 32 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h20v4H13l-1.5 2h-2l-1.5 6H4l2.5-8L7 3z"/><path d="M11 9.5c.5 1.5 2 2 3 1.2"/></svg>',
+  rim: '<svg viewBox="0 0 32 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5h14a5 3 0 0 1 0 6H6z"/><path d="M6 4v8M3 4.5v7"/></svg>',
+};
+const GROUPS = [
+  { id: 'full', name: 'Full-size rifles', short: 'Full-size' },
+  { id: 'inter', name: 'Intermediate caliber rifles', short: 'Intermediate' },
+  { id: 'pistol', name: 'Pistols & pistol caliber carbines', short: 'Pistol / PCC' },
+  { id: 'rim', name: 'Rimfire', short: 'Rimfire' },
+];
+const groupOf = r => r.group || (/22/.test(r.caliber || '') && /LR/i.test(r.caliber || '') ? 'rim' : 'full');
+function quickDistances(RG) {
+  const sets = RG.max <= 100 ? [10, 15, 25, 50, 75, 100] : RG.max <= 300 ? [25, 50, 100, 150, 200, 250, 300]
+    : RG.max <= 400 ? [25, 50, 75, 100, 150, 200, 300, 400] : [100, 200, 300, 400, 500, 600, 800, 1000];
+  return sets.filter(d => d >= RG.min && d <= RG.max);
+}
 const isRimfire = r => /22/.test(r.caliber) && /LR/i.test(r.caliber);
 // Distance window per rifle: .22 LR 25–400, centerfire 100–1000
 function rangeOf(r) {
@@ -770,15 +916,24 @@ function renderCalc(el) {
   const { rifles, rifle, load } = getSel();
   const u = S.settings.unit, dist = curDist(rifle), RG = rangeOf(rifle);
   el.innerHTML = `
-    <div class="page-head"><div><h1>Ballistic Calculator</h1><p>${rifle.optic ? 'Red dot' : 'Scope'} elevation from a ${rifle.zeroDist} ${rifle.zeroUnit === 'm' ? 'm' : 'yd'} zero</p></div>
+    <div class="page-head"><div><div class="eyebrow">${GROUPS.find(g => g.id === groupOf(rifle)).name}</div><h1>Ballistics</h1><p>${rifle.optic ? 'Red dot' : 'Scope'} elevation from a ${rifle.zeroDist} ${rifle.zeroUnit === 'm' ? 'm' : 'yd'} zero</p></div>
       <div class="seg" id="unitseg"><button data-u="yd">YARDS</button><button data-u="m">METERS</button></div></div>
-    <div class="card"><div class="lbl" style="margin-bottom:8px">Firearm</div>
-      <div class="pills" id="riflepills">${rifles.map(r => `<button class="pill rifle ${r.id === rifle.id ? 'active' : ''}" data-r="${r.id}">${esc(r.name)}<small>${esc(r.caliber)} · ${r.barrelIn}"</small></button>`).join('')}</div>
-      <div class="lbl" style="margin:14px 0 8px">Ammunition</div>
-      <div class="pills" id="loadpills">${rifle.loads.length ? rifle.loads.map(l => `<button class="pill ${l.id === load.id ? 'active' : ''}" data-l="${l.id}">${esc(l.name)}</button>`).join('') : '<span class="muted">No loads yet – add one on the DOPE tab.</span>'}</div>
-      ${rifle.zeroOptions ? `<div class="lbl" style="margin:14px 0 8px">Zero</div>
-      <div class="seg" id="zeroseg">${rifle.zeroOptions.map(z => `<button data-z="${z}" class="${rifle.zeroDist === z && rifle.zeroUnit === 'yd' ? 'active' : ''}">${z} YD</button>`).join('')}</div>
-      ${rifle.zeroOptions.includes(rifle.zeroDist) && rifle.zeroUnit === 'yd' ? '' : `<span class="small muted" style="margin-left:8px">custom: ${rifle.zeroDist} ${rifle.zeroUnit}</span>`}` : ''}
+    <div class="armory">
+      <div class="cat-tabs" id="cattabs" role="tablist">${GROUPS.map(g => { const n = rifles.filter(r => groupOf(r) === g.id).length;
+        return `<button role="tab" data-g="${g.id}" class="${groupOf(rifle) === g.id ? 'active' : ''}" ${n ? '' : 'disabled'}><span class="gi">${GROUP_ICONS[g.id]}</span><span class="gt">${g.short}</span><span class="gc">${n}</span></button>`; }).join('')}</div>
+      <div class="gun-rail" id="gunrail">${rifles.filter(r => groupOf(r) === groupOf(rifle)).map(r => `
+        <button class="gun ${r.id === rifle.id ? 'active' : ''}" data-r="${r.id}">
+          <span class="gun-name">${esc(r.name)}</span>
+          <span class="gun-cal">${esc(r.caliber)}</span>
+          <span class="gun-meta">${r.barrelIn}" · ${r.optic ? esc(r.optic) : 'scope'} · ${r.zeroDist}${r.zeroUnit}${r.custom ? ' · custom' : ''}</span>
+        </button>`).join('')}</div>
+      <div class="setup">
+        <div class="lbl">Ammunition</div>
+        <div class="ammo-rail" id="loadpills">${rifle.loads.length ? rifle.loads.map(l => `<button class="ammo ${l.id === load.id ? 'active' : ''}" data-l="${l.id}"><b>${esc(l.name)}</b><small>${fmt(l.mv)} fps · ${l.bc.toFixed(3)} ${l.model}${l.estimated ? ' · est.' : ''}</small></button>`).join('') : '<span class="muted">No loads yet – add one on the DOPE tab.</span>'}</div>
+        ${rifle.zeroOptions ? `<div class="setup-row"><span class="lbl">Zero</span>
+        <div class="seg" id="zeroseg">${rifle.zeroOptions.map(z => `<button data-z="${z}" class="${rifle.zeroDist === z && rifle.zeroUnit === 'yd' ? 'active' : ''}">${z} YD</button>`).join('')}</div>
+        ${rifle.zeroOptions.includes(rifle.zeroDist) && rifle.zeroUnit === 'yd' ? '' : `<span class="small muted">custom: ${rifle.zeroDist} ${rifle.zeroUnit}</span>`}</div>` : ''}
+      </div>
     </div>
     ${load ? `<div class="hero">
       <div class="dial" id="dial"></div>
@@ -787,7 +942,7 @@ function renderCalc(el) {
         <div class="row nowrap" style="margin:6px 0 2px"><div class="distbox"><input type="number" id="distnum" min="${RG.min}" max="${RG.max}" step="${RG.step}" value="${dist}"><span class="muted">${u === 'm' ? 'm' : 'yd'}</span></div>
           <div class="grow"></div><button class="btn sm" id="dminus">−${RG.step}</button><button class="btn sm" id="dplus">+${RG.step}</button></div>
         <input type="range" id="distrange" min="${RG.min}" max="${RG.max}" step="${RG.step}" value="${dist}">
-        <div class="row small muted" style="justify-content:space-between"><span>${RG.min}</span><span>${(RG.min + RG.max) / 2}</span><span>${RG.max}</span></div>
+        <div class="quickd" id="quickd">${quickDistances(RG).map(q => `<button data-q="${q}">${q}</button>`).join('')}</div>
         <div class="stats-mini" id="mini"></div>
       </div>
     </div>
@@ -797,7 +952,13 @@ function renderCalc(el) {
     <div class="card"><div class="card-head"><h2>Load data</h2><button class="btn sm" id="editmv">${I.edit} Chrono / BC</button></div><div id="loaddata"></div></div>` : ''}
   `;
   $$('#unitseg button').forEach(b => { b.classList.toggle('active', b.dataset.u === u); b.onclick = () => { S.settings.unit = b.dataset.u; persist(); renderCalc(el); }; });
-  $$('#riflepills [data-r]').forEach(b => b.onclick = () => { S.ui.rifle = b.dataset.r; const r = allRifles().find(x => x.id === b.dataset.r); S.ui.load = r.loads[0]?.id; persist(); renderCalc(el); });
+  const pickRifle = id => { S.ui.rifle = id; const r = allRifles().find(x => x.id === id); S.ui.load = r.loads[0]?.id; S.ui.lastByGroup = { ...(S.ui.lastByGroup || {}), [groupOf(r)]: id }; persist(); renderCalc(el); };
+  $$('#gunrail [data-r]').forEach(b => b.onclick = () => pickRifle(b.dataset.r));
+  $$('#cattabs [data-g]').forEach(b => b.onclick = () => {
+    const inG = allRifles().filter(r => groupOf(r) === b.dataset.g); if (!inG.length) return;
+    const last = (S.ui.lastByGroup || {})[b.dataset.g]; pickRifle(inG.some(r => r.id === last) ? last : inG[0].id);
+  });
+  const act = $('#gunrail .gun.active'); if (act) act.scrollIntoView({ block: 'nearest', inline: 'center' });
   $$('#loadpills [data-l]').forEach(b => b.onclick = () => { S.ui.load = b.dataset.l; persist(); renderCalc(el); });
   $$('#zeroseg [data-z]').forEach(b => b.onclick = () => {
     S.rifleOverrides[rifle.id] = { ...(S.rifleOverrides[rifle.id] || {}), zeroDist: +b.dataset.z, zeroUnit: 'yd' };
@@ -809,12 +970,14 @@ function renderCalc(el) {
   $('#distrange').oninput = e => setDist(e.target.value);
   $('#dminus').onclick = () => setDist(S.ui[RG.key] - RG.step);
   $('#dplus').onclick = () => setDist(S.ui[RG.key] + RG.step);
+  $$('#quickd [data-q]').forEach(b => b.onclick = () => setDist(+b.dataset.q));
   $('#editmv').onclick = () => editLoadOverride(rifle, load, () => renderCalc(el));
   renderConditions($('#condbody'), () => update());
   function update() {
     const { rifle, load } = getSel();
     const d = curDist(rifle);
     const r = solveFor(rifle, load, [d], u)[0];
+    $$('#quickd [data-q]').forEach(b => b.classList.toggle('active', +b.dataset.q === d));
     const click = clickFor(rifle);
     const obs = (S.dope[dopeKey(rifle, load)] || []).find(o => Math.abs(toUnit(o.distance, o.unit, u) - d) < 0.5);
     if (!r || r.invalid) { $('#dial').innerHTML = '<div class="muted">Out of range for this load.</div>'; return; }
@@ -860,6 +1023,7 @@ function renderCalc(el) {
       <div><div class="lbl">Ballistic coef.</div><div class="num" style="font-size:1.2rem">${load.bc.toFixed(3)} ${load.model}</div><div class="small muted">${load.bcTrued ? 'trued from your DOPE' : load.bcG1 ? 'G1 ' + load.bcG1 : 'published'}</div></div>
       <div><div class="lbl">Bullet</div><div class="num" style="font-size:1.2rem">${load.weightGr} gr</div><div class="small muted">${esc(rifle.caliber)}</div></div>
       <div><div class="lbl">Sight height / zero</div><div class="num" style="font-size:1.2rem">${rifle.sightHeightIn}" / ${rifle.zeroDist}${rifle.zeroUnit}</div><div class="small muted">edit on DOPE tab</div></div></div>
+      ${load.estimated ? `<div class="note small warn">Velocity is an estimate for this barrel length – no published carbine data exists. Chronograph it (Chrono / BC) for accurate holds.</div>` : ''}
       ${load.source ? `<div class="note small">Source: ${esc(load.source)}</div>` : ''}
       <div class="note small info">Factory velocities are optimistic in many firearms. For best accuracy, chronograph your rifle or true the velocity from real hits on the DOPE tab.</div>`;
     $('#condsum').textContent = condSummary();
@@ -925,7 +1089,7 @@ function renderDope(el) {
   el.innerHTML = `
     <div class="page-head"><div><h1>DOPE &amp; Rifles</h1><p>Record real-world data, true the solver, print a DOPE card</p></div>
       <button class="btn primary" id="addrifle">${I.plus} Add rifle</button></div>
-    <div class="card"><div class="row"><div class="field grow" style="margin:0"><label>Firearm</label><select id="drifle">${rifles.map(r => `<option value="${r.id}" ${r.id === rifle.id ? 'selected' : ''}>${esc(r.name)} – ${esc(r.caliber)}${r.custom ? ' (custom)' : ''}</option>`).join('')}</select></div>
+    <div class="card"><div class="row"><div class="field grow" style="margin:0"><label>Firearm</label><select id="drifle">${GROUPS.map(g => { const rs = rifles.filter(r => groupOf(r) === g.id); return rs.length ? `<optgroup label="${g.name}">${rs.map(r => `<option value="${r.id}" ${r.id === rifle.id ? 'selected' : ''}>${esc(r.name)} – ${esc(r.caliber)}${r.custom ? ' (custom)' : ''}</option>`).join('')}</optgroup>` : ''; }).join('')}</select></div>
       <div class="field grow" style="margin:0"><label>Load</label><select id="dload">${rifle.loads.map(l => `<option value="${l.id}" ${load && l.id === load.id ? 'selected' : ''}>${esc(l.name)}</option>`).join('')}</select></div></div>
       <div class="row" style="margin-top:12px"><button class="btn sm" id="editrifle">${I.edit} Edit rifle</button><button class="btn sm" id="addload">${I.plus} Add load</button>
         ${load && load.custom ? `<button class="btn sm" id="editload">${I.edit} Edit load</button>` : ''}${load ? `<button class="btn sm" id="chrono">Chrono / BC</button>` : ''}
@@ -1003,18 +1167,20 @@ function rifleForm(rifle, el) {
       <div class="field"><label>Sight height (in, bore→scope)</label><input type="number" step="0.05" id="rs" value="${r.sightHeightIn}"></div>
       <div class="field"><label>Zero distance</label><input type="number" id="rz" value="${r.zeroDist}"></div>
       <div class="field"><label>Zero unit</label><select id="rzu"><option value="yd">yards</option><option value="m">meters</option></select></div>
+      ${isPreset ? '' : `<div class="field"><label>Category</label><select id="rgp">${GROUPS.map(g => `<option value="${g.id}">${g.name}</option>`).join('')}</select></div>`}
       <div class="field"><label>Optic click value</label><select id="rck"><option value="">Settings default (${clickLabel(S.settings.clickMoa)})</option><option value="0.125">⅛ MOA</option><option value="0.25">¼ MOA</option><option value="0.5">½ MOA</option><option value="1">1 MOA</option><option value="1.5">1.5 MOA</option><option value="0.34377">0.1 MIL</option></select></div>
     </div>`, [{ label: 'Cancel' }, { label: 'Save', cls: 'primary', fn: () => {
       const vals = { barrelIn: +$('#rb').value || 20, sightHeightIn: +$('#rs').value || 1.5, zeroDist: +$('#rz').value || 100, zeroUnit: $('#rzu').value, clickMoa: +$('#rck').value || null };
       if (isPreset) S.rifleOverrides[rifle.id] = { ...(S.rifleOverrides[rifle.id] || {}), ...vals };
       else {
         const name = $('#rn').value.trim(); if (!name) { toast('Name required'); return false; }
-        if (rifle) Object.assign(S.customRifles.find(x => x.id === rifle.id), vals, { name, caliber: $('#rc').value.trim() });
-        else { const id = 'r_' + uid(); S.customRifles.push({ id, name, caliber: $('#rc').value.trim(), fpsPerInch: 0, loads: [], ...vals }); S.ui.rifle = id; S.ui.load = null; }
+        const group = $('#rgp').value;
+        if (rifle) Object.assign(S.customRifles.find(x => x.id === rifle.id), vals, { name, caliber: $('#rc').value.trim(), group });
+        else { const id = 'r_' + uid(); S.customRifles.push({ id, name, caliber: $('#rc').value.trim(), fpsPerInch: 0, loads: [], group, ...vals }); S.ui.rifle = id; S.ui.load = null; }
       }
       persist(); renderDope(el);
     } }]);
-  setTimeout(() => { $('#rzu').value = r.zeroUnit || 'yd'; $('#rck').value = r.clickMoa ? String(r.clickMoa) : ''; }, 0);
+  setTimeout(() => { $('#rzu').value = r.zeroUnit || 'yd'; $('#rck').value = r.clickMoa ? String(r.clickMoa) : ''; const g = $('#rgp'); if (g) g.value = rifle ? groupOf(rifle) : 'full'; }, 0);
 }
 function loadForm(rifle, load, el) {
   const l = load || { name: '', weightGr: '', model: 'G1', bc: '', mv: '' };
@@ -1033,7 +1199,7 @@ function loadForm(rifle, load, el) {
       if (!target) { // adding a load to a preset rifle: create per-rifle custom list
         S.rifleOverrides[rifle.id] = S.rifleOverrides[rifle.id] || {};
         toast('Custom loads go on custom rifles – creating a copy of this rifle');
-        target = { id: 'r_' + uid(), name: rifle.name + ' (custom)', caliber: rifle.caliber, barrelIn: rifle.barrelIn, sightHeightIn: rifle.sightHeightIn, zeroDist: rifle.zeroDist, zeroUnit: rifle.zeroUnit, fpsPerInch: 0, loads: [] };
+        target = { id: 'r_' + uid(), name: rifle.name + ' (custom)', caliber: rifle.caliber, group: groupOf(rifle), barrelIn: rifle.barrelIn, sightHeightIn: rifle.sightHeightIn, zeroDist: rifle.zeroDist, zeroUnit: rifle.zeroUnit, fpsPerInch: 0, loads: [] };
         S.customRifles.push(target);
       }
       if (load) Object.assign(target.loads.find(x => x.id === load.id), vals);
@@ -1291,7 +1457,8 @@ const CAL_ALIASES = {
   '762x39': '7.62x39', '3030': '.30-30', '3030win': '.30-30', '3030winchester': '.30-30',
   '3006': '.30-06', '3006springfield': '.30-06', '303': '.303 British', '303british': '.303 British', '303brit': '.303 British',
   '9mm': '9mm', '9x19': '9mm', '9x19mm': '9mm', '9mmluger': '9mm', '9mmparabellum': '9mm',
-  '45acp': '.45 ACP', '45auto': '.45 ACP', '44russian': '.44 Russian',
+  '45acp': '.45 ACP', '45auto': '.45 ACP', '44russian': '.44 Russian', '8mm': '8mm Mauser', '8mmmauser': '8mm Mauser', '792x57': '8mm Mauser', '8x57': '8mm Mauser', '8x57js': '8mm Mauser',
+  '357': '.357 Magnum', '357mag': '.357 Magnum', '357magnum': '.357 Magnum', '38spl': '.38 Special', '38special': '.38 Special', '44mag': '.44 Magnum', '44magnum': '.44 Magnum', '44remmag': '.44 Magnum', '44spl': '.44 Special', '44special': '.44 Special',
 };
 const TYPE_CAT = { rimfire: 'rim', rifle: 'cfr', centerfirerifle: 'cfr', pistol: 'cfp', handgun: 'cfp', centerfirepistol: 'cfp', shotgun: 'sg' };
 function mapCaliber(rawCal, type, load) {
