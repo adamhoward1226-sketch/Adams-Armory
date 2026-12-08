@@ -447,7 +447,8 @@ const PRESET_RIFLES = [
   { id: 'ruger1022', name: 'Ruger 10/22 Carbine', caliber: '.22 LR', barrelIn: 18.5, sightHeightIn: 1.5, twist: '1:16', fpsPerInch: 0,
     loads: rimfireLoads('1022-', 18.5, { '22-quiet': 'Note: subsonic/low-power loads like Quiet-22 usually will not cycle a 10/22 action – expect to cycle the bolt by hand.' }) },
   { id: 'glock19', name: 'Glock 19', caliber: '9mm Luger', barrelIn: 4.02, sightHeightIn: 1.2, twist: '1:9.84', fpsPerInch: 35,
-    zeroDist: 25, zeroUnit: 'yd', clickMoa: 1, optic: 'Holosun red dot', handgun: true,
+    zeroDist: 25, zeroUnit: 'yd', clickMoa: 1, optic: 'Holosun 507C', handgun: true,
+    reticle: { dotMoa: 2, circleMoa: 32, travelMoa: 50 }, // HS507C: 2 MOA dot, 32 MOA circle, 1 MOA/click, 50 MOA travel
     range: { min: 10, max: 100, step: 5, def: 25, steps: [5, 10, 25], tdef: 10, cardStep: 5 },
     loads: [
       { id: '9mm-115', name: '115gr FMJ', weightGr: 115, model: 'G1', bc: 0.12, factoryMv: 1180, testBarrelIn: 4,
@@ -751,6 +752,13 @@ function rangeOf(r) {
 }
 const clickFor = r => r.clickMoa || S.settings.clickMoa;
 const clickLabel = c => Math.abs(c - 0.34377) < 1e-4 ? '0.1 MIL' : c + ' MOA';
+// Red-dot holdover (instead of dialing): in dot widths and against the circle reticle
+function holdText(moa, ret) {
+  const a = Math.abs(moa), dir = moa >= 0 ? 'high' : 'low';
+  const r = ret.circleMoa / 2, pct = a / r * 100;
+  const where = a < ret.dotMoa / 2 ? 'within the dot itself' : pct <= 100 ? `${fmt(pct)}% of the way from dot to circle edge` : `${fmt(a - r, 1)} MOA beyond the circle edge`;
+  return `<div class="sub small" style="margin-top:6px">Or hold <b>${fmt(a / ret.dotMoa, 1)} dot-widths ${dir}</b> (${ret.dotMoa} MOA dot) – ${where} (${ret.circleMoa} MOA circle)</div>`;
+}
 function curDist(r) {
   const g = rangeOf(r); let d = S.ui[g.key];
   if (!(d >= g.min && d <= g.max)) d = S.ui[g.key] = g.def;
@@ -810,6 +818,7 @@ function renderCalc(el) {
       <div class="big num">${fmt(Math.abs(dialMoa), 2)}<small>MOA</small></div>
       <div class="sub num">${fmt(Math.abs(dialMoa) * 0.290888, 2)} MIL · ${fmt(Math.abs(dialMoa) / click, 0)} click${Math.round(Math.abs(dialMoa) / click) === 1 ? '' : 's'} @ ${clickLabel(click)}${rifle.optic ? ` · ${esc(rifle.optic)}` : ''}</div>
       ${obs ? `<div class="sub small obs" style="margin-top:6px">● From your DOPE (solver: ${up ? 'up' : 'down'} ${fmt(Math.abs(r.moa), 2)} MOA)</div>` : ''}
+      ${rifle.reticle && Math.abs(dialMoa) >= 0.005 ? holdText(dialMoa, rifle.reticle) : ''}
       <div class="sub small muted" style="margin-top:6px">${esc(rifle.name)} · ${esc(load.name)} · ${fmt(d)} ${u === 'm' ? 'm' : 'yd'}</div>`;
     const windDir = r.windMoa >= 0 ? 'R' : 'L';
     $('#mini').innerHTML = `
@@ -824,7 +833,8 @@ function renderCalc(el) {
     const muzzleMach = load.mv / Ballistics.atmosphere(envForSolver()).sound;
     if (load.rimfire && toUnit(d, u, 'yd') > 300) w.push(['warn', 'Beyond practical .22 LR range. The numbers are physically computed but small variations in velocity and wind dominate at this distance – treat as a starting point and confirm on paper.']);
     if (!rifle.handgun && muzzleMach > 1.05 && r.mach < 1.1) w.push(['warn', `Bullet is ${r.mach < 1 ? 'subsonic' : 'transonic'} at this distance (Mach ${fmt(r.mach, 2)}). Expect larger groups and more variation than the solver predicts.`]);
-    if (Math.abs(dialMoa) > 60) w.push(['info', 'This exceeds the elevation travel of most hunting scopes (~50-70 MOA total). Use a 20 MOA rail and/or reticle holdover.']);
+    if (rifle.reticle && Math.abs(dialMoa) > rifle.reticle.travelMoa) w.push(['info', `This exceeds the ${esc(rifle.optic)}'s ${rifle.reticle.travelMoa} MOA of adjustment – hold over instead.`]);
+    else if (!rifle.reticle && Math.abs(dialMoa) > 60) w.push(['info', 'This exceeds the elevation travel of most hunting scopes (~50-70 MOA total). Use a 20 MOA rail and/or reticle holdover.']);
     $('#warns').innerHTML = w.map(([c, t]) => `<div class="note ${c}" style="margin:0 0 14px">${t}</div>`).join('');
     // table
     const step = RG.steps.includes(S.ui[RG.tstep]) ? S.ui[RG.tstep] : (RG.tdef || (isRimfire(rifle) ? RG.steps[0] : RG.steps[RG.steps.length - 1]));
