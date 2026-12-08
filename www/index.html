@@ -447,7 +447,7 @@ const PRESET_RIFLES = [
   { id: 'ruger1022', name: 'Ruger 10/22 Carbine', caliber: '.22 LR', barrelIn: 18.5, sightHeightIn: 1.5, twist: '1:16', fpsPerInch: 0,
     loads: rimfireLoads('1022-', 18.5, { '22-quiet': 'Note: subsonic/low-power loads like Quiet-22 usually will not cycle a 10/22 action – expect to cycle the bolt by hand.' }) },
   { id: 'glock19', name: 'Glock 19', caliber: '9mm Luger', barrelIn: 4.02, sightHeightIn: 1.2, twist: '1:9.84', fpsPerInch: 35,
-    zeroDist: 25, zeroUnit: 'yd', clickMoa: 1, optic: 'Holosun 507C', handgun: true,
+    zeroDist: 25, zeroUnit: 'yd', zeroOptions: [10, 15, 25], clickMoa: 1, optic: 'Holosun 507C', handgun: true,
     reticle: { dotMoa: 2, circleMoa: 32, travelMoa: 50 }, // HS507C: 2 MOA dot, 32 MOA circle, 1 MOA/click, 50 MOA travel
     range: { min: 10, max: 100, step: 5, def: 25, steps: [5, 10, 25], tdef: 10, cardStep: 5 },
     loads: [
@@ -776,6 +776,9 @@ function renderCalc(el) {
       <div class="pills" id="riflepills">${rifles.map(r => `<button class="pill rifle ${r.id === rifle.id ? 'active' : ''}" data-r="${r.id}">${esc(r.name)}<small>${esc(r.caliber)} · ${r.barrelIn}"</small></button>`).join('')}</div>
       <div class="lbl" style="margin:14px 0 8px">Ammunition</div>
       <div class="pills" id="loadpills">${rifle.loads.length ? rifle.loads.map(l => `<button class="pill ${l.id === load.id ? 'active' : ''}" data-l="${l.id}">${esc(l.name)}</button>`).join('') : '<span class="muted">No loads yet – add one on the DOPE tab.</span>'}</div>
+      ${rifle.zeroOptions ? `<div class="lbl" style="margin:14px 0 8px">Zero</div>
+      <div class="seg" id="zeroseg">${rifle.zeroOptions.map(z => `<button data-z="${z}" class="${rifle.zeroDist === z && rifle.zeroUnit === 'yd' ? 'active' : ''}">${z} YD</button>`).join('')}</div>
+      ${rifle.zeroOptions.includes(rifle.zeroDist) && rifle.zeroUnit === 'yd' ? '' : `<span class="small muted" style="margin-left:8px">custom: ${rifle.zeroDist} ${rifle.zeroUnit}</span>`}` : ''}
     </div>
     ${load ? `<div class="hero">
       <div class="dial" id="dial"></div>
@@ -796,6 +799,10 @@ function renderCalc(el) {
   $$('#unitseg button').forEach(b => { b.classList.toggle('active', b.dataset.u === u); b.onclick = () => { S.settings.unit = b.dataset.u; persist(); renderCalc(el); }; });
   $$('#riflepills [data-r]').forEach(b => b.onclick = () => { S.ui.rifle = b.dataset.r; const r = allRifles().find(x => x.id === b.dataset.r); S.ui.load = r.loads[0]?.id; persist(); renderCalc(el); });
   $$('#loadpills [data-l]').forEach(b => b.onclick = () => { S.ui.load = b.dataset.l; persist(); renderCalc(el); });
+  $$('#zeroseg [data-z]').forEach(b => b.onclick = () => {
+    S.rifleOverrides[rifle.id] = { ...(S.rifleOverrides[rifle.id] || {}), zeroDist: +b.dataset.z, zeroUnit: 'yd' };
+    persist(); renderCalc(el); toast(`${rifle.name} zero set to ${b.dataset.z} yd`);
+  });
   if (!load) return;
   const setDist = v => { v = Math.max(RG.min, Math.min(RG.max, Math.round(+v || RG.def))); S.ui[RG.key] = v; $('#distnum').value = v; $('#distrange').value = v; persist(); update(); };
   $('#distnum').onchange = e => setDist(e.target.value);
@@ -822,7 +829,7 @@ function renderCalc(el) {
       <div class="sub small muted" style="margin-top:6px">${esc(rifle.name)} · ${esc(load.name)} · ${fmt(d)} ${u === 'm' ? 'm' : 'yd'}</div>`;
     const windDir = r.windMoa >= 0 ? 'R' : 'L';
     $('#mini').innerHTML = `
-      <div><span>Drop</span><b>${u === 'm' ? fmt(r.dropCm, 1) + ' cm' : fmt(r.dropIn, 1) + '"'}</b></div>
+      <div><span>Bullet path</span><b>${Math.abs(r.dropIn) < 0.05 ? (rifle.optic ? 'on dot' : 'on zero') : (u === 'm' ? fmt(Math.abs(r.dropCm), 1) + ' cm' : fmt(Math.abs(r.dropIn), 1) + '"') + (r.dropIn > 0 ? ' high' : ' low')}</b></div>
       <div><span>Velocity</span><b>${fmt(r.velocity)} fps</b></div>
       <div><span>Energy</span><b>${fmt(r.energy)} ft·lb</b></div>
       <div><span>Flight time</span><b>${fmt(r.time, 2)} s</b></div>
@@ -999,7 +1006,7 @@ function rifleForm(rifle, el) {
       <div class="field"><label>Optic click value</label><select id="rck"><option value="">Settings default (${clickLabel(S.settings.clickMoa)})</option><option value="0.125">⅛ MOA</option><option value="0.25">¼ MOA</option><option value="0.5">½ MOA</option><option value="1">1 MOA</option><option value="1.5">1.5 MOA</option><option value="0.34377">0.1 MIL</option></select></div>
     </div>`, [{ label: 'Cancel' }, { label: 'Save', cls: 'primary', fn: () => {
       const vals = { barrelIn: +$('#rb').value || 20, sightHeightIn: +$('#rs').value || 1.5, zeroDist: +$('#rz').value || 100, zeroUnit: $('#rzu').value, clickMoa: +$('#rck').value || null };
-      if (isPreset) S.rifleOverrides[rifle.id] = vals;
+      if (isPreset) S.rifleOverrides[rifle.id] = { ...(S.rifleOverrides[rifle.id] || {}), ...vals };
       else {
         const name = $('#rn').value.trim(); if (!name) { toast('Name required'); return false; }
         if (rifle) Object.assign(S.customRifles.find(x => x.id === rifle.id), vals, { name, caliber: $('#rc').value.trim() });
