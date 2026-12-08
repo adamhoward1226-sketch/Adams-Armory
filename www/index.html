@@ -446,6 +446,15 @@ const PRESET_RIFLES = [
     loads: rimfireLoads('', 20.5) },
   { id: 'ruger1022', name: 'Ruger 10/22 Carbine', caliber: '.22 LR', barrelIn: 18.5, sightHeightIn: 1.5, twist: '1:16', fpsPerInch: 0,
     loads: rimfireLoads('1022-', 18.5, { '22-quiet': 'Note: subsonic/low-power loads like Quiet-22 usually will not cycle a 10/22 action – expect to cycle the bolt by hand.' }) },
+  { id: 'glock19', name: 'Glock 19', caliber: '9mm Luger', barrelIn: 4.02, sightHeightIn: 1.2, twist: '1:9.84', fpsPerInch: 35,
+    zeroDist: 25, zeroUnit: 'yd', clickMoa: 1, optic: 'Holosun red dot', handgun: true,
+    range: { min: 10, max: 100, step: 5, def: 25, steps: [5, 10, 25], tdef: 10, cardStep: 5 },
+    loads: [
+      { id: '9mm-115', name: '115gr FMJ', weightGr: 115, model: 'G1', bc: 0.12, factoryMv: 1180, testBarrelIn: 4,
+        source: 'Federal American Eagle AE9DP: 1180 fps @4", G1 .12 (Federal: 1106 fps @25yd, 961 @100yd)' },
+      { id: '9mm-124', name: '124gr FMJ', weightGr: 124, model: 'G1', bc: 0.15, factoryMv: 1150, testBarrelIn: 4,
+        source: 'Federal American Eagle AE9AP: 1150 fps @4", G1 .15 (Federal: 1095 fps @25yd, 977 @100yd)' },
+    ] },
 ];
 
 
@@ -698,7 +707,7 @@ function allRifles() {
   const presets = PRESET_RIFLES.map(r => {
     const o = S.rifleOverrides[r.id] || {};
     const rifle = { ...r, ...o, custom: false };
-    rifle.zeroDist = o.zeroDist || 100; rifle.zeroUnit = o.zeroUnit || 'yd';
+    rifle.zeroDist = o.zeroDist || r.zeroDist || 100; rifle.zeroUnit = o.zeroUnit || r.zeroUnit || 'yd';
     rifle.loads = r.loads.map(l => decorateLoad(l, rifle));
     return rifle;
   });
@@ -736,9 +745,12 @@ const dopeKey = (r, l) => r.id + '|' + l.id;
 const isRimfire = r => /22/.test(r.caliber) && /LR/i.test(r.caliber);
 // Distance window per rifle: .22 LR 25–400, centerfire 100–1000
 function rangeOf(r) {
-  return isRimfire(r) ? { min: 25, max: 400, step: 25, key: 'distRim', def: 100, steps: [25, 50], tstep: 'tableStepRim' }
-                      : { min: 100, max: 1000, step: 25, key: 'distance', def: 300, steps: [50, 100], tstep: 'tableStep' };
+  if (r.range) return { ...r.range, key: 'dist_' + r.id, tstep: 'tstep_' + r.id };
+  return isRimfire(r) ? { min: 25, max: 400, step: 25, key: 'distRim', def: 100, steps: [25, 50], tstep: 'tableStepRim', cardStep: 25 }
+                      : { min: 100, max: 1000, step: 25, key: 'distance', def: 300, steps: [50, 100], tstep: 'tableStep', cardStep: 50 };
 }
+const clickFor = r => r.clickMoa || S.settings.clickMoa;
+const clickLabel = c => Math.abs(c - 0.34377) < 1e-4 ? '0.1 MIL' : c + ' MOA';
 function curDist(r) {
   const g = rangeOf(r); let d = S.ui[g.key];
   if (!(d >= g.min && d <= g.max)) d = S.ui[g.key] = g.def;
@@ -750,9 +762,9 @@ function renderCalc(el) {
   const { rifles, rifle, load } = getSel();
   const u = S.settings.unit, dist = curDist(rifle), RG = rangeOf(rifle);
   el.innerHTML = `
-    <div class="page-head"><div><h1>Ballistic Calculator</h1><p>Scope elevation from a ${rifle.zeroDist} ${rifle.zeroUnit === 'm' ? 'm' : 'yd'} zero</p></div>
+    <div class="page-head"><div><h1>Ballistic Calculator</h1><p>${rifle.optic ? 'Red dot' : 'Scope'} elevation from a ${rifle.zeroDist} ${rifle.zeroUnit === 'm' ? 'm' : 'yd'} zero</p></div>
       <div class="seg" id="unitseg"><button data-u="yd">YARDS</button><button data-u="m">METERS</button></div></div>
-    <div class="card"><div class="lbl" style="margin-bottom:8px">Rifle</div>
+    <div class="card"><div class="lbl" style="margin-bottom:8px">Firearm</div>
       <div class="pills" id="riflepills">${rifles.map(r => `<button class="pill rifle ${r.id === rifle.id ? 'active' : ''}" data-r="${r.id}">${esc(r.name)}<small>${esc(r.caliber)} · ${r.barrelIn}"</small></button>`).join('')}</div>
       <div class="lbl" style="margin:14px 0 8px">Ammunition</div>
       <div class="pills" id="loadpills">${rifle.loads.length ? rifle.loads.map(l => `<button class="pill ${l.id === load.id ? 'active' : ''}" data-l="${l.id}">${esc(l.name)}</button>`).join('') : '<span class="muted">No loads yet – add one on the DOPE tab.</span>'}</div>
@@ -762,7 +774,7 @@ function renderCalc(el) {
       <div class="card" style="margin:0">
         <div class="lbl">Distance</div>
         <div class="row nowrap" style="margin:6px 0 2px"><div class="distbox"><input type="number" id="distnum" min="${RG.min}" max="${RG.max}" step="${RG.step}" value="${dist}"><span class="muted">${u === 'm' ? 'm' : 'yd'}</span></div>
-          <div class="grow"></div><button class="btn sm" id="dminus">−25</button><button class="btn sm" id="dplus">+25</button></div>
+          <div class="grow"></div><button class="btn sm" id="dminus">−${RG.step}</button><button class="btn sm" id="dplus">+${RG.step}</button></div>
         <input type="range" id="distrange" min="${RG.min}" max="${RG.max}" step="${RG.step}" value="${dist}">
         <div class="row small muted" style="justify-content:space-between"><span>${RG.min}</span><span>${(RG.min + RG.max) / 2}</span><span>${RG.max}</span></div>
         <div class="stats-mini" id="mini"></div>
@@ -788,15 +800,15 @@ function renderCalc(el) {
     const { rifle, load } = getSel();
     const d = curDist(rifle);
     const r = solveFor(rifle, load, [d], u)[0];
-    const click = S.settings.clickMoa;
+    const click = clickFor(rifle);
     const obs = (S.dope[dopeKey(rifle, load)] || []).find(o => Math.abs(toUnit(o.distance, o.unit, u) - d) < 0.5);
     if (!r || r.invalid) { $('#dial').innerHTML = '<div class="muted">Out of range for this load.</div>'; return; }
     const up = r.moa >= 0;
     const dialMoa = obs ? obs.moa : r.moa;
     $('#dial').innerHTML = `<svg class="reticle" viewBox="0 0 24 24">${I.target.replace(/<\/?svg[^>]*>/g, '')}</svg>
-      <div class="dir">${dialMoa >= 0 ? I.up : I.down} DIAL ${dialMoa >= 0 ? 'UP' : 'DOWN'}</div>
+      <div class="dir">${Math.abs(dialMoa) < 0.005 ? I.target + ' ON ZERO' : (dialMoa >= 0 ? I.up + ' DIAL UP' : I.down + ' DIAL DOWN')}</div>
       <div class="big num">${fmt(Math.abs(dialMoa), 2)}<small>MOA</small></div>
-      <div class="sub num">${fmt(Math.abs(dialMoa) * 0.290888, 2)} MIL · ${fmt(Math.abs(dialMoa) / click, 0)} clicks @ ${click} MOA</div>
+      <div class="sub num">${fmt(Math.abs(dialMoa) * 0.290888, 2)} MIL · ${fmt(Math.abs(dialMoa) / click, 0)} click${Math.round(Math.abs(dialMoa) / click) === 1 ? '' : 's'} @ ${clickLabel(click)}${rifle.optic ? ` · ${esc(rifle.optic)}` : ''}</div>
       ${obs ? `<div class="sub small obs" style="margin-top:6px">● From your DOPE (solver: ${up ? 'up' : 'down'} ${fmt(Math.abs(r.moa), 2)} MOA)</div>` : ''}
       <div class="sub small muted" style="margin-top:6px">${esc(rifle.name)} · ${esc(load.name)} · ${fmt(d)} ${u === 'm' ? 'm' : 'yd'}</div>`;
     const windDir = r.windMoa >= 0 ? 'R' : 'L';
@@ -811,11 +823,11 @@ function renderCalc(el) {
     const w = [];
     const muzzleMach = load.mv / Ballistics.atmosphere(envForSolver()).sound;
     if (load.rimfire && toUnit(d, u, 'yd') > 300) w.push(['warn', 'Beyond practical .22 LR range. The numbers are physically computed but small variations in velocity and wind dominate at this distance – treat as a starting point and confirm on paper.']);
-    if (muzzleMach > 1.05 && r.mach < 1.1) w.push(['warn', `Bullet is ${r.mach < 1 ? 'subsonic' : 'transonic'} at this distance (Mach ${fmt(r.mach, 2)}). Expect larger groups and more variation than the solver predicts.`]);
+    if (!rifle.handgun && muzzleMach > 1.05 && r.mach < 1.1) w.push(['warn', `Bullet is ${r.mach < 1 ? 'subsonic' : 'transonic'} at this distance (Mach ${fmt(r.mach, 2)}). Expect larger groups and more variation than the solver predicts.`]);
     if (Math.abs(dialMoa) > 60) w.push(['info', 'This exceeds the elevation travel of most hunting scopes (~50-70 MOA total). Use a 20 MOA rail and/or reticle holdover.']);
     $('#warns').innerHTML = w.map(([c, t]) => `<div class="note ${c}" style="margin:0 0 14px">${t}</div>`).join('');
     // table
-    const step = RG.steps.includes(S.ui[RG.tstep]) ? S.ui[RG.tstep] : (isRimfire(rifle) ? RG.steps[0] : RG.steps[RG.steps.length - 1]);
+    const step = RG.steps.includes(S.ui[RG.tstep]) ? S.ui[RG.tstep] : (RG.tdef || (isRimfire(rifle) ? RG.steps[0] : RG.steps[RG.steps.length - 1]));
     const ds = []; for (let x = Math.max(RG.min, step); x <= RG.max; x += step) ds.push(x);
     const rows = solveFor(rifle, load, ds, u);
     const dope = S.dope[dopeKey(rifle, load)] || [];
@@ -832,7 +844,7 @@ function renderCalc(el) {
       <div><div class="lbl">Bullet</div><div class="num" style="font-size:1.2rem">${load.weightGr} gr</div><div class="small muted">${esc(rifle.caliber)}</div></div>
       <div><div class="lbl">Sight height / zero</div><div class="num" style="font-size:1.2rem">${rifle.sightHeightIn}" / ${rifle.zeroDist}${rifle.zeroUnit}</div><div class="small muted">edit on DOPE tab</div></div></div>
       ${load.source ? `<div class="note small">Source: ${esc(load.source)}</div>` : ''}
-      <div class="note small info">Factory velocities are optimistic in many rifles. For best accuracy, chronograph your rifle or true the velocity from real hits on the DOPE tab.</div>`;
+      <div class="note small info">Factory velocities are optimistic in many firearms. For best accuracy, chronograph your rifle or true the velocity from real hits on the DOPE tab.</div>`;
     $('#condsum').textContent = condSummary();
   }
   update();
@@ -896,7 +908,7 @@ function renderDope(el) {
   el.innerHTML = `
     <div class="page-head"><div><h1>DOPE &amp; Rifles</h1><p>Record real-world data, true the solver, print a DOPE card</p></div>
       <button class="btn primary" id="addrifle">${I.plus} Add rifle</button></div>
-    <div class="card"><div class="row"><div class="field grow" style="margin:0"><label>Rifle</label><select id="drifle">${rifles.map(r => `<option value="${r.id}" ${r.id === rifle.id ? 'selected' : ''}>${esc(r.name)} – ${esc(r.caliber)}${r.custom ? ' (custom)' : ''}</option>`).join('')}</select></div>
+    <div class="card"><div class="row"><div class="field grow" style="margin:0"><label>Firearm</label><select id="drifle">${rifles.map(r => `<option value="${r.id}" ${r.id === rifle.id ? 'selected' : ''}>${esc(r.name)} – ${esc(r.caliber)}${r.custom ? ' (custom)' : ''}</option>`).join('')}</select></div>
       <div class="field grow" style="margin:0"><label>Load</label><select id="dload">${rifle.loads.map(l => `<option value="${l.id}" ${load && l.id === load.id ? 'selected' : ''}>${esc(l.name)}</option>`).join('')}</select></div></div>
       <div class="row" style="margin-top:12px"><button class="btn sm" id="editrifle">${I.edit} Edit rifle</button><button class="btn sm" id="addload">${I.plus} Add load</button>
         ${load && load.custom ? `<button class="btn sm" id="editload">${I.edit} Edit load</button>` : ''}${load ? `<button class="btn sm" id="chrono">Chrono / BC</button>` : ''}
@@ -947,18 +959,18 @@ function renderDope(el) {
   };
   if ($('#truemv')) { $('#truemv').onclick = () => doTrue('mv'); $('#truebc').onclick = () => doTrue('bc'); }
   // DOPE card
-  const RGd = rangeOf(rifle), ds = []; for (let x = RGd.min; x <= RGd.max; x += (isRimfire(rifle) ? 25 : 50)) ds.push(x);
+  const RGd = rangeOf(rifle), ds = []; for (let x = RGd.min; x <= RGd.max; x += RGd.cardStep) ds.push(x);
   const rows = solveFor(rifle, load, ds, u);
   const w10 = Ballistics.solve({ load: { mv: load.mv, bc: load.bc, model: load.model }, rifle: { sightHeightIn: rifle.sightHeightIn },
     env: { ...envForSolver(), windMph: 10, windDirClock: 9 }, zeroYd: rifle.zeroUnit === 'm' ? rifle.zeroDist * 1.09361 : rifle.zeroDist, distances: ds, unit: u });
   const cardRows = rows.map((r, i) => { const o = obs.find(o => Math.abs(toUnit(o.distance, o.unit, u) - r.distance) < 0.5);
-    return { d: r.distance, moa: o ? o.moa : r.moa, observed: !!o, mil: (o ? o.moa : r.moa) * 0.290888, clicks: (o ? o.moa : r.moa) / S.settings.clickMoa, wind: w10[i] && !w10[i].invalid ? Math.abs(w10[i].windMoa) : null, invalid: r.invalid }; }).filter(r => !r.invalid);
+    return { d: r.distance, moa: o ? o.moa : r.moa, observed: !!o, mil: (o ? o.moa : r.moa) * 0.290888, clicks: (o ? o.moa : r.moa) / clickFor(rifle), wind: w10[i] && !w10[i].invalid ? Math.abs(w10[i].windMoa) : null, invalid: r.invalid }; }).filter(r => !r.invalid);
   const tableHtml = `<table class="tbl"><thead><tr><th>${u}</th><th>Elev MOA</th><th>MIL</th><th>Clicks</th><th>10 mph wind MOA</th></tr></thead><tbody>
     ${cardRows.map(r => `<tr><td>${r.d}</td><td class="${r.observed ? 'obs' : 'up'}" style="white-space:nowrap">${r.observed ? '● ' : ''}${fmt(r.moa, 2)}</td><td>${fmt(r.mil, 2)}</td><td>${fmt(r.clicks)}</td><td>${fmt(r.wind, 2)}</td></tr>`).join('')}</tbody></table>`;
   $('#dopecard').innerHTML = `<div class="tblwrap">${tableHtml}</div><div class="small muted" style="margin-top:8px">● = your observed DOPE. Others are solver values with current conditions (${esc(condSummary())}).</div>`;
   $('#printcard').onclick = () => {
     $('#print-area').innerHTML = `<h2>${esc(rifle.name)} ${esc(rifle.caliber)} – ${esc(load.name)}</h2><div style="font-size:10pt;margin-bottom:6px">MV ${load.mv} fps · BC ${load.bc} ${load.model} · Zero ${rifle.zeroDist} ${rifle.zeroUnit} · Sight ${rifle.sightHeightIn}" · ${esc(condSummary())}</div>
-      <table><thead><tr><th>${u}</th><th>Elev MOA</th><th>MIL</th><th>Clicks (${S.settings.clickMoa})</th><th>10mph wind MOA</th></tr></thead><tbody>${cardRows.map(r => `<tr><td>${r.d}</td><td>${r.observed ? '* ' : ''}${fmt(r.moa, 2)}</td><td>${fmt(r.mil, 2)}</td><td>${Math.round(r.clicks)}</td><td>${r.wind == null ? '' : r.wind.toFixed(2)}</td></tr>`).join('')}</tbody></table><div style="font-size:9pt;margin-top:4px">* observed DOPE · Adam's Armory</div>`;
+      <table><thead><tr><th>${u}</th><th>Elev MOA</th><th>MIL</th><th>Clicks (${clickLabel(clickFor(rifle))})</th><th>10mph wind MOA</th></tr></thead><tbody>${cardRows.map(r => `<tr><td>${r.d}</td><td>${r.observed ? '* ' : ''}${fmt(r.moa, 2)}</td><td>${fmt(r.mil, 2)}</td><td>${Math.round(r.clicks)}</td><td>${r.wind == null ? '' : r.wind.toFixed(2)}</td></tr>`).join('')}</tbody></table><div style="font-size:9pt;margin-top:4px">* observed DOPE · Adam's Armory</div>`;
     if (NATIVE) download(`DOPE-${rifle.name}-${load.name}.html`.replace(/[^\w.-]+/g, '_'), `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>body{font-family:Arial;margin:16px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #000;padding:4px 6px;text-align:center}</style></head><body>${$('#print-area').innerHTML}</body></html>`, 'text/html');
     else window.print();
   };
@@ -966,7 +978,7 @@ function renderDope(el) {
 function rifleForm(rifle, el) {
   const isPreset = rifle && !rifle.custom;
   const r = rifle || { name: '', caliber: '', barrelIn: 20, sightHeightIn: 1.5, zeroDist: 100, zeroUnit: 'yd', twist: '' };
-  modal(`<h2>${rifle ? 'Edit' : 'Add'} rifle</h2>${isPreset ? '<p class="small muted">Preset rifle – you can adjust barrel length, sight height and zero.</p>' : ''}
+  modal(`<h2>${rifle ? 'Edit' : 'Add'} firearm</h2>${isPreset ? '<p class="small muted">Preset – you can adjust barrel length, sight height, zero and optic click value.</p>' : ''}
     <div class="grid g2">
       <div class="field"><label>Name</label><input type="text" id="rn" value="${esc(r.name)}" ${isPreset ? 'disabled' : ''}></div>
       <div class="field"><label>Caliber</label><input type="text" id="rc" value="${esc(r.caliber)}" ${isPreset ? 'disabled' : ''}></div>
@@ -974,8 +986,9 @@ function rifleForm(rifle, el) {
       <div class="field"><label>Sight height (in, bore→scope)</label><input type="number" step="0.05" id="rs" value="${r.sightHeightIn}"></div>
       <div class="field"><label>Zero distance</label><input type="number" id="rz" value="${r.zeroDist}"></div>
       <div class="field"><label>Zero unit</label><select id="rzu"><option value="yd">yards</option><option value="m">meters</option></select></div>
+      <div class="field"><label>Optic click value</label><select id="rck"><option value="">Settings default (${clickLabel(S.settings.clickMoa)})</option><option value="0.125">⅛ MOA</option><option value="0.25">¼ MOA</option><option value="0.5">½ MOA</option><option value="1">1 MOA</option><option value="1.5">1.5 MOA</option><option value="0.34377">0.1 MIL</option></select></div>
     </div>`, [{ label: 'Cancel' }, { label: 'Save', cls: 'primary', fn: () => {
-      const vals = { barrelIn: +$('#rb').value || 20, sightHeightIn: +$('#rs').value || 1.5, zeroDist: +$('#rz').value || 100, zeroUnit: $('#rzu').value };
+      const vals = { barrelIn: +$('#rb').value || 20, sightHeightIn: +$('#rs').value || 1.5, zeroDist: +$('#rz').value || 100, zeroUnit: $('#rzu').value, clickMoa: +$('#rck').value || null };
       if (isPreset) S.rifleOverrides[rifle.id] = vals;
       else {
         const name = $('#rn').value.trim(); if (!name) { toast('Name required'); return false; }
@@ -984,7 +997,7 @@ function rifleForm(rifle, el) {
       }
       persist(); renderDope(el);
     } }]);
-  setTimeout(() => $('#rzu').value = r.zeroUnit || 'yd', 0);
+  setTimeout(() => { $('#rzu').value = r.zeroUnit || 'yd'; $('#rck').value = r.clickMoa ? String(r.clickMoa) : ''; }, 0);
 }
 function loadForm(rifle, load, el) {
   const l = load || { name: '', weightGr: '', model: 'G1', bc: '', mv: '' };
