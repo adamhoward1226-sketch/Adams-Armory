@@ -22,8 +22,18 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool
           mkdir -p data
           curl -fsSL -o planetiler.jar https://github.com/onthegomap/planetiler/releases/latest/download/planetiler.jar
-          curl -fsSL -o data/bc.osm.pbf https://download.geofabrik.de/north-america/canada/british-columbia-latest.osm.pbf
-          curl -fsSL -o data/ab.osm.pbf https://download.geofabrik.de/north-america/canada/alberta-latest.osm.pbf
+          get() { # $1 = output, then mirror URLs to try in order
+            out=$1; shift
+            for u in "$@"; do
+              echo "Downloading $u"
+              curl -fSL --retry 4 --retry-all-errors --retry-delay 20 -o "$out" "$u" && return 0
+            done
+            return 1
+          }
+          get data/bc.osm.pbf https://download.geofabrik.de/north-america/canada/british-columbia-latest.osm.pbf \
+            https://download.openstreetmap.fr/extracts/north-america/canada/british_columbia-latest.osm.pbf
+          get data/ab.osm.pbf https://download.geofabrik.de/north-america/canada/alberta-latest.osm.pbf \
+            https://download.openstreetmap.fr/extracts/north-america/canada/alberta-latest.osm.pbf
           osmium merge data/bc.osm.pbf data/ab.osm.pbf -o data/bcab.osm.pbf
           rm data/bc.osm.pbf data/ab.osm.pbf
           ls -la data
