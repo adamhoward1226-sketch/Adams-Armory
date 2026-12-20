@@ -1,0 +1,318 @@
+schema_name: CrossHair BC + Alberta
+schema_description: Offline backroads map of British Columbia and Alberta for the CrossHair app
+attribution: '&copy; OpenStreetMap contributors'
+args:
+  osm_path: data/bcab.osm.pbf
+  ocean_path: data/water-polygons-split-3857.zip
+  minzoom: 0
+  maxzoom: 14
+sources:
+  osm:
+    type: osm
+    local_path: '${ args.osm_path }'
+  ocean:
+    type: shapefile
+    url: https://osmdata.openstreetmap.de/download/water-polygons-split-3857.zip
+    local_path: '${ args.ocean_path }'
+tag_mappings:
+  ele: double
+  admin_level: integer
+layers:
+# ---------------------------------------------------------------- water
+- id: water
+  features:
+  - source: ocean
+    geometry: polygon
+    min_zoom: 0
+  - source: osm
+    geometry: polygon
+    include_when:
+      natural: [water, bay]
+      waterway: [riverbank, dock]
+      landuse: [reservoir, basin]
+    exclude_when:
+      water: [wastewater]
+    min_zoom:
+      default_value: 11
+      overrides:
+        4: '${ feature.area("km2") > 300.0 }'
+        6: '${ feature.area("km2") > 30.0 }'
+        8: '${ feature.area("km2") > 3.0 }'
+        9: '${ feature.area("km2") > 0.5 }'
+        10: '${ feature.area("km2") > 0.05 }'
+    min_size: 2
+  tile_post_process:
+    merge_polygons:
+      min_area: 2
+      tolerance: 0.5
+- id: waterway
+  features:
+  - source: osm
+    geometry: line
+    include_when:
+      waterway: [river, canal, stream, ditch, drain]
+    min_zoom:
+      default_value: 13
+      overrides:
+        8: { waterway: river }
+        12: { waterway: [stream, canal] }
+    attributes:
+    - key: class
+      value: '${ match_value }'
+    - key: name
+      tag_value: name
+      min_zoom: 12
+  tile_post_process:
+    merge_line_strings:
+      min_length: 1
+      tolerance: 1
+      buffer: 5
+# ---------------------------------------------------------------- land
+- id: landcover
+  features:
+  - source: osm
+    geometry: polygon
+    include_when:
+      natural: [wood, glacier, wetland, scrub, grassland, heath, bare_rock, scree]
+      landuse: [forest, meadow, farmland, grass, residential, industrial, quarry]
+    min_zoom:
+      default_value: 10
+      overrides:
+        5: { natural: glacier }
+        12: { landuse: [residential, industrial, quarry] }
+    attributes:
+    - key: class
+      value:
+        forest: { natural: wood, landuse: forest }
+        ice: { natural: glacier }
+        wetland: { natural: wetland }
+        rock: { natural: [bare_rock, scree] }
+        grass: { natural: [grassland, heath, scrub], landuse: [meadow, grass] }
+        farm: { landuse: farmland }
+        urban: { landuse: [residential, industrial, quarry] }
+    min_size: 4
+  tile_post_process:
+    merge_polygons:
+      min_area: 4
+      tolerance: 1
+- id: park
+  features:
+  - source: osm
+    geometry: polygon
+    include_when:
+      boundary: [protected_area, national_park]
+      leisure: [nature_reserve]
+    min_zoom:
+      default_value: 9
+      overrides:
+        5: '${ feature.area("km2") > 500.0 }'
+        7: '${ feature.area("km2") > 20.0 }'
+    attributes:
+    - key: name
+      tag_value: name
+    min_size: 3
+- id: park_label
+  features:
+  - source: osm
+    geometry: polygon_point_on_surface
+    include_when:
+      boundary: [protected_area, national_park]
+      leisure: [nature_reserve]
+    exclude_when:
+      name: ''
+    min_zoom:
+      default_value: 11
+      overrides:
+        7: '${ feature.area("km2") > 500.0 }'
+        9: '${ feature.area("km2") > 20.0 }'
+    attributes:
+    - key: name
+      tag_value: name
+- id: boundary
+  features:
+  - source: osm
+    geometry: line
+    include_when:
+      __all__:
+        boundary: administrative
+        admin_level: [2, 4]
+    min_zoom: 0
+    attributes:
+    - key: admin_level
+      tag_value: admin_level
+  tile_post_process:
+    merge_line_strings:
+      min_length: 0
+      tolerance: 1
+      buffer: 4
+# ---------------------------------------------------------------- roads
+- id: road
+  features:
+  - source: osm
+    geometry: line
+    include_when:
+      highway: [motorway, motorway_link, trunk, trunk_link, primary, primary_link, secondary, secondary_link,
+        tertiary, tertiary_link, unclassified, residential, living_street, road, service, track,
+        path, footway, bridleway, cycleway, steps]
+    exclude_when:
+      __any__:
+        service: [driveway, parking_aisle, drive-through]
+        area: 'yes'
+    min_zoom:
+      default_value: 13
+      overrides:
+        4: { highway: motorway }
+        5: { highway: trunk }
+        6: { highway: primary }
+        8: { highway: [secondary, motorway_link, trunk_link] }
+        9: '${ feature.tags.highway == "tertiary" || ((feature.tags.highway == "unclassified" || feature.tags.highway == "track" || feature.tags.highway == "road") && feature.length("km") > 5.0) }'
+        10: { highway: [unclassified, track, road, primary_link, secondary_link, tertiary_link] }
+        11: '${ (feature.tags.highway == "service" && feature.length("km") > 1.0) || ((feature.tags.highway == "path" || feature.tags.highway == "bridleway") && feature.length("km") > 2.0) }'
+        12: { highway: [residential, living_street, path, bridleway] }
+    attributes:
+    - key: class
+      value:
+        motorway: { highway: motorway% }
+        trunk: { highway: trunk% }
+        primary: { highway: primary% }
+        secondary: { highway: secondary% }
+        tertiary: { highway: tertiary% }
+        track: { highway: track }
+        service: { highway: service }
+        trail: { highway: [path, footway, bridleway, cycleway, steps] }
+        minor: otherwise
+    - key: resource
+      value: '${ feature.tags.has("name") && feature.tags.name.matches("(?i).*(\\bFSR\\b|forest service|forestry|\\bF\\.S\\.R|logging|resource rd|resource road).*") ? 1 : 0 }'
+    - key: name
+      tag_value: name
+      min_zoom: 11
+    - key: ref
+      tag_value: ref
+      min_zoom: 8
+    - key: surface
+      tag_value: surface
+      min_zoom: 12
+    - key: tracktype
+      tag_value: tracktype
+      min_zoom: 12
+    - key: access
+      value:
+        'no': { access: ['no', private] }
+        'yes': otherwise
+      min_zoom: 12
+    - key: bridge
+      value: 1
+      include_when: { bridge: __any__ }
+      exclude_when: { bridge: 'no' }
+      min_zoom: 13
+  tile_post_process:
+    merge_line_strings:
+      min_length: 0.5
+      tolerance: 0.5
+      buffer: 8
+- id: rail
+  features:
+  - source: osm
+    geometry: line
+    include_when:
+      railway: [rail]
+    exclude_when:
+      service: __any__
+    min_zoom: 8
+  tile_post_process:
+    merge_line_strings:
+      min_length: 1
+      tolerance: 1
+      buffer: 4
+# ---------------------------------------------------------------- labels / POIs
+- id: place
+  features:
+  - source: osm
+    geometry: point
+    include_when:
+      place: [city, town, village, hamlet, locality, isolated_dwelling]
+    exclude_when:
+      name: ''
+    min_zoom:
+      default_value: 13
+      overrides:
+        4: { place: city }
+        6: { place: town }
+        9: { place: village }
+        11: { place: hamlet }
+        12: { place: locality }
+    attributes:
+    - key: class
+      value: '${ match_value }'
+    - key: name
+      tag_value: name
+- id: peak
+  features:
+  - source: osm
+    geometry: point
+    include_when:
+      natural: [peak, volcano, saddle]
+      mountain_pass: 'yes'
+    exclude_when:
+      name: ''
+    min_zoom: 10
+    point_label_grid:
+      pixel_size:
+        maxzoom: 14
+        value: 64
+      limit:
+        maxzoom: 14
+        value: 6
+    sort_key_descending: '${ coalesce(feature.tags.ele, 0.0) }'
+    attributes:
+    - key: class
+      value:
+        pass: { natural: saddle, mountain_pass: 'yes' }
+        peak: otherwise
+    - key: name
+      tag_value: name
+    - key: ele
+      value: '${ coalesce(feature.tags.ele, 0.0) }'
+      type: integer
+- id: water_label
+  features:
+  - source: osm
+    geometry: polygon_point_on_surface
+    include_when:
+      natural: water
+    exclude_when:
+      name: ''
+    min_zoom:
+      default_value: 13
+      overrides:
+        7: '${ feature.area("km2") > 100.0 }'
+        9: '${ feature.area("km2") > 10.0 }'
+        11: '${ feature.area("km2") > 0.5 }'
+    attributes:
+    - key: name
+      tag_value: name
+- id: poi
+  features:
+  - source: osm
+    geometry: point
+    include_when:
+      tourism: [camp_site, wilderness_hut, alpine_hut, viewpoint]
+      amenity: [fuel, shelter, hunting_stand]
+      leisure: [slipway]
+    min_zoom: 12
+    attributes:
+    - key: class
+      value: '${ match_value }'
+    - key: name
+      tag_value: name
+  - source: osm
+    geometry: polygon_centroid
+    include_when:
+      tourism: [camp_site, wilderness_hut, alpine_hut]
+      amenity: [fuel]
+    min_zoom: 12
+    attributes:
+    - key: class
+      value: '${ match_value }'
+    - key: name
+      tag_value: name

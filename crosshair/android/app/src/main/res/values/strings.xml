@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">CrossHair</string>
+    <string name="title_activity_main">CrossHair</string>
+    <string name="package_name">ca.adamhoward.crosshair</string>
+    <string name="custom_url_scheme">ca.adamhoward.crosshair</string>
+</resources>

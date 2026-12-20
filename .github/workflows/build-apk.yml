@@ -2,6 +2,7 @@ name: Build Android APK
 on:
   push:
     branches: [main, master]
+    paths-ignore: ['crosshair/**', '.github/workflows/crosshair-*.yml']
   workflow_dispatch:
 permissions:
   contents: write

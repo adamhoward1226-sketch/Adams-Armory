@@ -1,0 +1,2 @@
+{ "appId": "ca.adamhoward.crosshair", "appName": "CrossHair", "webDir": "www",
+  "android": { "allowMixedContent": false, "webContentsDebuggingEnabled": false } }

@@ -1,0 +1,44 @@
+name: Build CrossHair map pack (BC + Alberta)
+# Run by hand (Actions > Build CrossHair map pack > Run workflow) whenever you want fresher roads.
+# Takes roughly 30-60 minutes. The app downloads the result from the crosshair-maps release.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  maps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL || true
+          df -h /
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 25 }
+      - name: Download OpenStreetMap data and planetiler
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool
+          mkdir -p data
+          curl -fsSL -o planetiler.jar https://github.com/onthegomap/planetiler/releases/latest/download/planetiler.jar
+          curl -fsSL -o data/bc.osm.pbf https://download.geofabrik.de/north-america/canada/british-columbia-latest.osm.pbf
+          curl -fsSL -o data/ab.osm.pbf https://download.geofabrik.de/north-america/canada/alberta-latest.osm.pbf
+          osmium merge data/bc.osm.pbf data/ab.osm.pbf -o data/bcab.osm.pbf
+          rm data/bc.osm.pbf data/ab.osm.pbf
+          ls -la data
+      - name: Build tiles
+        run: |
+          java -Xmx10g -jar planetiler.jar generate-custom \
+            --schema=crosshair/maps/schema.yml \
+            --osm_path=data/bcab.osm.pbf \
+            --ocean_path=data/water-polygons-split-3857.zip \
+            --bounds=-139.2,48.1,-109.8,60.1 \
+            --download --output=bcab.pmtiles --force
+          ls -la bcab.pmtiles
+      - name: Publish to the crosshair-maps release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view crosshair-maps >/dev/null 2>&1 || gh release create crosshair-maps --title "CrossHair map pack (BC + Alberta)" --notes "Offline map data for the CrossHair app. Map data © OpenStreetMap contributors (ODbL)." --latest=false
+          gh release upload crosshair-maps bcab.pmtiles --clobber
