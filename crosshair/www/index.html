@@ -4,6 +4,18 @@
 <meta name="theme-color" content="#0b0d0f">
 <title>CrossHair</title>
 <link rel="icon" href="icon-192.png">
+<script>
+/* Show any startup error on screen so problems on the phone can be reported. */
+window.__errs = [];
+function __showErr(msg) {
+  window.__errs.push(msg);
+  var b = document.getElementById('errBanner');
+  if (!b) { b = document.createElement('div'); b.id = 'errBanner'; b.style.cssText = 'position:fixed;left:8px;right:8px;top:8px;z-index:99;background:#7a1f1f;color:#fff;padding:10px 12px;border-radius:10px;font:13px/1.35 monospace;white-space:pre-wrap;max-height:40vh;overflow:auto'; b.onclick = function () { b.remove(); }; (document.body || document.documentElement).appendChild(b); }
+  b.textContent = 'Error (tap to hide, screenshot to report):\n' + window.__errs.join('\n');
+}
+window.addEventListener('error', function (e) { __showErr((e.message || 'error') + (e.filename ? ' @ ' + e.filename.split('/').pop() + ':' + e.lineno + ':' + e.colno : '')); });
+window.addEventListener('unhandledrejection', function (e) { var r = e.reason; __showErr('Promise: ' + (r && (r.message || r.errorMessage) || r)); });
+</script>
 <link rel="stylesheet" href="lib/maplibre-gl.css">
 <link rel="stylesheet" href="app.css">
 </head>

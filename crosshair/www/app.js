@@ -8,8 +8,14 @@ const MAP_URL = 'https://github.com/adamhoward1226-sketch/Adams-Armory/releases/
 const MAP_SIZE_HINT = 'about 1 GB';
 const Cap = window.Capacitor;
 const isNative = !!(Cap && Cap.isNativePlatform && Cap.isNativePlatform());
-const MapPack = isNative ? Cap.registerPlugin('MapPack') : null;
-const NativeGeo = isNative ? Cap.registerPlugin('Geolocation') : null;
+/* Talk to native plugins through the bridge Capacitor injects into the WebView
+ * (no bundler here, so @capacitor/core's registerPlugin is not available). */
+function safePlugin(name) {
+  if (!isNative || typeof Cap.nativePromise !== 'function') return null;
+  return new Proxy({}, { get: (_, method) => method === 'then' ? undefined : (opts) => Cap.nativePromise(name, method, opts || {}) });
+}
+const MapPack = safePlugin('MapPack');
+const NativeGeo = safePlugin('Geolocation');
 
 /* ------------------------------------------------------------ state */
 const KEY = 'crosshair.v1';
@@ -38,7 +44,7 @@ function showTab(tab) {
   $('#pageCalc').classList.toggle('hidden', tab !== 'calc');
   $('#pageMap').classList.toggle('hidden', tab !== 'map');
   document.body.classList.toggle('map-mode', tab === 'map');
-  if (tab === 'map') MapView.show(); else MapView.hide();
+  try { if (tab === 'map') MapView.show(); else MapView.hide(); } catch (e) { window.__showErr && window.__showErr('Map: ' + (e.message || e)); }
   if (tab === 'calc') renderCalc();
 }
 $$('#bottom .navbtn').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
@@ -194,7 +200,7 @@ const GPS = {
         let p = await NativeGeo.checkPermissions().catch(() => ({ location: 'prompt' }));
         if (p.location !== 'granted') p = await NativeGeo.requestPermissions({ permissions: ['location'] });
         if (p.location !== 'granted') { this.started = false; this.error('Location permission was denied. Allow it in Android Settings › Apps › CrossHair › Permissions.'); return; }
-        this.watchId = await NativeGeo.watchPosition({ enableHighAccuracy: true, timeout: 30000, maximumAge: 0 }, handle);
+        this.watchId = Cap.nativeCallback('Geolocation', 'watchPosition', { enableHighAccuracy: true, timeout: 30000, maximumAge: 0 }, handle);
       } else if (navigator.geolocation) {
         this.watchId = navigator.geolocation.watchPosition(p => handle(p), e => handle(null, e), { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 });
       } else this.error('GPS not available');
@@ -214,7 +220,9 @@ class NativeSource {
   async getBytes(offset, length) { const r = await MapPack.read({ offset, length }); return { data: b64ToBuf(r.data) }; }
 }
 
-const MapView = (() => {
+const MAP_FAILED = { show() { toast('Map could not start: ' + MAP_FAILED.err); }, hide() {}, checkDownload() {}, err: '' };
+const MapView = (() => { try { return makeMapView(); } catch (e) { MAP_FAILED.err = e.message || String(e); window.__showErr && window.__showErr('Map: ' + MAP_FAILED.err); return MAP_FAILED; } })();
+function makeMapView() {
   let map = null, ready = false, packOk = false, me = null, target = null, firstFix = true, pollT = null;
   const protocol = new pmtiles.Protocol();
   maplibregl.addProtocol('pmtiles', protocol.tile);
@@ -464,9 +472,10 @@ const MapView = (() => {
     hide() { if (MapPack) MapPack.keepAwake({ on: S.recording }).catch(() => {}); },
     get map() { return map; },
   };
-})();
+}
 
 /* ------------------------------------------------------------ boot */
 document.addEventListener('focusin', e => { if (e.target.matches('input[type=number]')) setTimeout(() => e.target.select(), 0); });
-showTab(S.tab === 'map' ? 'map' : 'calc');
-MapView.checkDownload();
+try { renderCalc(); } catch (e) { window.__showErr && window.__showErr('Calculator: ' + (e.message || e)); }
+try { showTab(S.tab === 'map' ? 'map' : 'calc'); } catch (e) { window.__showErr && window.__showErr('Start: ' + (e.message || e)); }
+try { MapView.checkDownload(); } catch (e) { console.warn(e); }
